@@ -1,0 +1,8 @@
+﻿{
+  "name": "convenience-store-online",
+  "version": "1.0.0",
+  "description": "24H convenience store - browser game with LAN/public WebSocket relay",
+  "main": "server.mjs",
+  "scripts": { "start": "node server.mjs" },
+  "engines": { "node": ">=18" }
+}
