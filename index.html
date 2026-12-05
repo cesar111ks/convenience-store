@@ -3152,7 +3152,19 @@ function createPlayers(scene, net) {
   // ---------- 每帧 ----------
   function update(dt) {
     const k = 1 - Math.exp(-10 * dt);
-    for (const [, r] of remotes) {
+    const now = Date.now();
+    for (const [id, r] of remotes) {
+      // 幽灵清理：6 秒没收到 pose = 对方关页面/掉线，移除模型（否则冻在原地当"分身"）
+      if (now - (r.seen || 0) > 6000) {
+        roots.remove(r.g);
+        r.g.traverse(o => {
+          if (o.geometry) o.geometry.dispose();
+          const ms = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
+          for (const m of ms) if (m.dispose) m.dispose();
+        });
+        remotes.delete(id);
+        continue;
+      }
       r.cur.lerp(r.tgt, k);
       let dr = r.tgtRy - r.g.rotation.y;
       while (dr > Math.PI) dr -= Math.PI * 2;
